@@ -52,6 +52,7 @@ class BuildTests(unittest.TestCase):
                 self.assertNotIn("{{", page)
 
     def test_common_pages_are_opt_in_and_preserve_root_search_title_and_stats(self):
+        shutil.copyfile(ROOT / "examples/template-fixture.html", self.root / "web/index.html")
         self.edit(id="example", url="/example/", source="https://github.com/jsdyer/example")
         build(self.root)
         route = self.root / "dist/remove-duplicate-cities/index.html"
@@ -75,6 +76,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Vancouver\nHalifax\nCharlottetown</textarea>", page)
 
     def test_rejects_invalid_common_page_paths_and_collisions(self):
+        shutil.copyfile(ROOT / "examples/template-fixture.html", self.root / "web/index.html")
         directory = self.root / "common-pages"
         directory.mkdir()
         manifest = directory / "manifest.json"
@@ -84,11 +86,12 @@ class BuildTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build(self.root)
         manifest.write_text('[{"slug":"data","title":"Data","description":"Some data"}]')
-        (self.root / "web/data").mkdir()
+        (self.root / "web/data").mkdir(exist_ok=True)
         with self.assertRaisesRegex(ValueError, "collides"):
             build(self.root)
 
     def test_navigation_on_nested_pages_is_independent_of_counting(self):
+        self.edit(id="coolcode-tool-template", url="/coolcode-tool-template/", source="https://github.com/jsdyer/coolcode-tool-template")
         folder = self.root / "web" / "records"
         folder.mkdir()
         for name, markup in {

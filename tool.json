@@ -1,16 +1,30 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "warningreplay",
+  "title": "Warning Replay",
+  "description": "Play Environment Canada bulletins in the order they were issued. Follow a place as the wording, warning area or status changes.",
+  "category": "places",
+  "tags": [
+    "weather",
+    "alerts",
+    "storms",
+    "warnings",
+    "Environment",
+    "Canada",
+    "ECCC",
+    "CAP",
+    "history",
+    "map",
+    "snow",
+    "rain",
+    "wind"
+  ],
+  "icon": "map",
+  "url": "/warningreplay/",
+  "source": "https://github.com/jsdyer/warningreplay",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Public Environment and Climate Change Canada CAP messages. The archive can have gaps and must never be used for live safety decisions."
   }
 }
