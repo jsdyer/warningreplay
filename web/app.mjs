@@ -314,6 +314,16 @@ async function start() {
       stamp(f.msg.sent),
     );
     zones.append(t);
+    const label = x.area.name;
+    const bounds = [...x.area.rings].sort((a,b)=>b.length-a.length)[0]?.map(project) || [];
+    if (bounds.length) {
+      const mid = i => (Math.min(...bounds.map(p=>p[i]))+Math.max(...bounds.map(p=>p[i])))/2;
+      const mark = svg("text", {x:Math.max(143, Math.min(497,mid(0))), y:Math.max(52,Math.min(413,mid(1))),
+        "text-anchor":"middle", fill:"#10243b", stroke:"#fff", "stroke-width":5,
+        "paint-order":"stroke","pointer-events":"none","font-size":16,"font-weight":700},
+        label.length>32 ? label.slice(0,30)+"…" : label);
+      zones.append(mark);
+    }
     $("totals").textContent =
       f.active +
       " active area notices in this reconstruction · " +
@@ -417,6 +427,36 @@ async function start() {
   $("q").oninput = () => options($("group").value);
   $("group").onchange = () => places("", "", fold($("q").value));
   $("place").onchange = () => build().catch(fail);
+  const missing = [...new Set([...(s.retry||[]), ...(s.unresolved_days||[])])];
+  $("gaps").textContent = "Saved issues from "+day(days.at(-1))+" to "+day(days[0])+
+    ". Coverage can be partial."+(missing.length ? " Incomplete dates · "+missing.map(day).join(", ") : "");
+  const archive = days.flatMap(d=>Object.entries(s.days[d]).flatMap(([o,r])=>
+    Object.entries(r.events).map(([event,v])=>({d,o,event,...v}))));
+  let limit=8;
+  function search(){
+    const q=fold($("history").value).trim().split(/\s+/).filter(Boolean);
+    const found=[];
+    for(const item of archive){
+      const prefix=fold([offices[item.o],item.o,item.event,day(item.d)].join(" "));
+      const local=q.filter(w=>!prefix.includes(w));
+      const place=local.length ? item.places.find(n=>local.every(w=>fold(n).includes(w))) : "";
+      if(local.length && !place)continue;
+      found.push({...item,place});
+    }
+    if(!q.length)found.sort((a,b)=>b.count-a.count);
+    $("hits").textContent=found.length ? fmt(found.length)+" matches · "+(q.length?"newest first":"busiest dates first") : "No matching dates. Try a shorter place or hazard.";
+    $("matches").replaceChildren();
+    for(const item of found.slice(0,limit)){
+      const group=item.o+"|"+item.event;
+      const u=new URL(location.href);u.search=new URLSearchParams({day:item.d,group,place:item.place});u.hash="";
+      const a=link([day(item.d),offices[item.o]||item.o,item.event,item.place,fmt(item.count)+" bulletins"].filter(Boolean).join(" · "),u.href);
+      $("matches").append(a);
+    }
+    $("older").hidden=found.length<=limit;
+  }
+  $("history").oninput=()=>{limit=8;search()};
+  $("older").onclick=()=>{limit+=12;search()};
+  search();
   options(p.get("group") || "CWTO|snowfall", p.get("place"), p.get("at"));
 }
 import { project as projectMap } from "./model.mjs";

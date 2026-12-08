@@ -314,3 +314,4 @@ li + li {
 #source a {
   display: inline-block;
 }
+#matches a{display:block;flex:1 1 17rem;padding:.75rem;background:#eaf2fa;border-radius:.45rem} #find summary{cursor:pointer;font-weight:700} #find{margin-top:.7rem}

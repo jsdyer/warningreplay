@@ -11,7 +11,11 @@
 <p id="notice" role="status">Opening saved records…</p>
 <p class="safety"><strong>Historical replay only.</strong> For current conditions and safety instructions, <a href="https://weather.gc.ca/">check official Environment Canada alerts</a>.</p>
 <div class="panel row"><label>Seven days ending (UTC)<select id="day"></select></label><label>Find a place or hazard<input id="q" type="search" placeholder="Try Halifax, wind or Timmins"></label><label style="flex-grow:2">Office and event<select id="group"></select></label><label>Follow an area<select id="place"></select></label></div>
-<p id="coverage"></p>
+<details class="panel" id="find"><summary>Find a replay across the whole archive</summary>
+<label>Place, region or hazard<input id="history" type="search" placeholder="Try Halifax, Vancouver or snow"></label>
+<p id="hits" role="status"></p><div id="matches" class="row"></div><button id="older" hidden>Show more dates</button>
+<p class="fine">Each result counts bulletins for an office and hazard on one UTC date. Open it to replay the seven days ending on that date. A place match follows that area. Several weather systems may share a window.</p></details>
+<p id="gaps" class="fine"></p><p id="coverage"></p>
 <section class="dark"><div class="row"><button class="primary" id="play">Play replay</button><button id="prev">← Earlier</button><button id="next">Later →</button><label>Playback speed<select id="speed"><option value="1600">1 bulletin / 1.6 s</option><option value="3500">Slower</option><option value="650">Faster</option></select></label></div>
 <label class="space"><span id="tick"></span><input type="range" id="step" min="0" max="0" value="0"></label>
 <div class="grid"><div><svg id="map" viewBox="0 0 640 430" role="img" aria-label="Approximate bulletin areas. Select an area using the list following the map."></svg><p class="fine">Yellow, orange and red follow the bulletin colour. Violet marks other active areas. Grey marks an end or transition in this step. A dark outline marks the selected area.</p><p id="totals"></p></div>

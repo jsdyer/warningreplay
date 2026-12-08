@@ -19,3 +19,11 @@ def check(p, w):
     p.reload()
     p.wait_for_selector(ready)
     assert p.input_value("#step") == i
+
+    p.click("#find summary")
+    p.fill("#history","2026-11-09")
+    a=p.locator("#matches a").first
+    assert "20261109" in a.get_attribute("href")
+    a.click()
+    p.wait_for_selector(ready)
+    assert p.input_value("#day")=="20261109"
