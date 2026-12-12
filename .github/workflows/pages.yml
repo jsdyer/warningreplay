@@ -19,7 +19,7 @@ jobs:
       contents: write
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
-      partial: ${{ steps.uk.outcome == 'failure' && 'yes' || steps.refresh.outputs.partial }}
+      partial: ${{ (steps.uk.outcome == 'failure' || steps.library.outcome == 'failure') && 'yes' || steps.refresh.outputs.partial }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,6 +45,11 @@ jobs:
         env:
           METOFFICE_WARNINGS_API_KEY: ${{ secrets.METOFFICE_WARNINGS_API_KEY }}
         run: python scripts/uk.py
+      - name: Refresh Met Office library index
+        id: library
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        run: python scripts/uk_library.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -70,7 +75,7 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Retain validated changes
-        if: steps.refresh.outcome == 'success' || steps.uk.outcome == 'success'
+        if: steps.refresh.outcome == 'success' || steps.uk.outcome == 'success' || steps.library.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

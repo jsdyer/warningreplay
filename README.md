@@ -1,9 +1,9 @@
 # [Warning Replay](https://coolcode.ca/warningreplay/)
 
-Play Environment Canada bulletins in the order they were issued. Follow a place as the wording, warning area or status changes.
+Replay Canadian weather bulletins or follow UK warning revisions by region, date and hazard on a map.
 
 <!-- coolcode:guide -->
-Play a sequence or step one bulletin at a time. Read what changed for one area and check the source message. Use WeatherCAN or the official alerts page for current warnings.
+Play a sequence or step one bulletin at a time. Read what changed for one area and check the source message. In United Kingdom, try Scotland wind and choose Find a revision. Replay the linked versions to see which regions changed. The separate DataHub totals count publication changes. Check official sources for current warnings.
 <!-- /coolcode:guide -->
 
 By Jeffrey Dyer. Free access without an account. The public interface reads saved files. Searches stay in the browser. Shared URLs can contain the selection.
@@ -15,6 +15,16 @@ Contains modified information supplied by Environment and Climate Change Canada 
 The collector reads dated MSC Datamart CAP directories for the present and previous UTC day and intervening missed days within the rolling archive. Failed days are retried. The archive starts November 9, 2026. We backfilled the available rolling directories on December 8. The archive search opens seven-day windows by place, hazard, office or date. Counts on its links describe the office and hazard on the end date. The map labels the selected warning area, not a surveyed town position. Each office/day gzip JSON stores unique actual public messages, the original URL and SHA-256, both available languages, original CAP references and deduplicated simplified polygons. Download the files named in status.json and decompress with gzip. Historical coverage is partial. Older XML links expire. Collection is hourly, with every available issue between checks retained. No live push or public alerting service.
 
 The map uses a local longitude scale at the middle latitude. The browser keys active areas by CLC code (or place name) and bulletin designation within each office/event window. Explicit cancellations, ends and transitions retire matching areas. Expiry is evaluated at the next issue. Unknown statuses are shown only in their own frame. Earlier text is a local chronological comparison. References are available separately to trace official relationships. A place filter preserves all updates to the underlying map while stepping only on relevant issues.
+
+## UK archive and publication statistics
+
+[United Kingdom](https://coolcode.ca/warningreplay/?view=uk) reads the National Meteorological Library and Archive's [historical Met Office Weather Warnings](https://www.metoffice.gov.uk/research/library-and-archive/publications/national-severe-weather-warning-service). Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Met Office Weather Warnings, British Crown. Powered by Met Office data.
+
+The library publishes annual metadata indexes from 2016. Earlier material and some more recent warnings are only in the official folders. We read the year, month, day and sorting code in the archive identifier. The date column can instead describe the original issue and is not used to place subsequent versions. No clock time is inferred. Exact duplicate identifiers count once. The later 2018 index includes the earlier records too. Rows sharing a UUID are related versions, while older rows without a UUID stand alone. A region in this index means that part of the region was included. The selectable dots show approximate locations on a Natural Earth outline. No warning boundaries are reconstructed. Each file links to its official archive folder and metadata source. Missing records and changes in the warning system affect comparisons. A record count cannot measure the number of storms.
+
+The [Met Office Weather DataHub API](https://datahub.metoffice.gov.uk/docs/g/category/warnings/overview) supplies a separate publishing-activity chart. The hourly GitHub workflow reads the NSWWS v1.1 Atom feed, validates the issued object when initializing, and counts entries from updated objects by publication date in Europe/London, weather combination, status and region. Counts may overlap across regions. The 24-hour feed can miss changes after gaps. Short-lived link hashes prevent double counts. The app keeps no API warning text, identifiers, dates of validity or polygons and does not distribute a live warning feed. Check [official UK warnings](https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings) for safety.
+
+Under Expand or customize, change the first metadata year or the approved library folders in `scripts/uk-library.json`. The weekly check discovers new years from the folders. Keep earlier published years. The normal hourly workflow runs `python scripts/uk_library.py` and skips the library download until seven days have passed. Set the GitHub Actions repository secret `METOFFICE_WARNINGS_API_KEY` for `python scripts/uk.py`. Use the main workflow’s Run workflow button to check the feed immediately. On failure the previous verified file remains available and the review job flags the check. For the map only, install pyshp and run `python scripts/uk_map.py`. Search runs on this device. The UK share link includes filters and the typed search in a URL fragment.
 
 ## Collection and publication
 

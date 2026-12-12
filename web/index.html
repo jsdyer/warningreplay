@@ -1,12 +1,45 @@
 <!doctype html>
 <html lang="en-CA" data-theme="custom"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{DESCRIPTION}}"><title>Replay Canadian weather warnings on a map · CoolCode</title>
+<meta name="description" content="{{DESCRIPTION}}"><title>Explore Canadian and UK weather warnings on a map · CoolCode</title>
 <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to the tool</a>
 <header class="mast"><div class="wrap"><a href="/">CoolCode.ca</a> / <a href="./">{{TITLE}}</a><a class="right" href="{{SOURCE_URL}}">Source code ↗</a></div></header>
-<main id="main" class="wrap"><div class="intro"><div class="eyebrow">Weather archive  /  Canada</div><h1>Warning Replay</h1><p class="lead">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<main id="main" class="wrap"><div class="intro"><div class="eyebrow">Weather archive  /  Canada and the UK</div><h1>Warning Replay</h1><p class="lead">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<nav class="switcher" aria-label="Choose an archive"><button id="can-open" aria-pressed="true" aria-controls="canada">Canada</button><button id="uk-open" aria-pressed="false" aria-controls="britain">United Kingdom</button></nav>
+<section id="britain" hidden>
+<p class="safety"><strong>Historical records only.</strong> For current warnings, visit the <a href="https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings">Met Office</a>. This archive cannot establish whether a place is safe.</p>
+<small id="uk-credit">Powered by Met Office data</small>
+<p id="uk-loading" role="status">Reading the Met Office library…</p>
+<div id="uk-ready" hidden>
+<div class="panel"><div class="tag">Met Office Weather Warnings · UK library</div>
+<h2>How did a warning change?</h2>
+<p id="uk-intro"></p>
+<div class="row"><label>Search the archive<input type="search" id="uk-q" placeholder="Try Scotland wind"></label><label>Country or region<select id="uk-place"></select></label><label>Weather<select id="uk-type"></select></label><label>Level<select id="uk-level"></select></label></div>
+<div class="row space"><label>From<input type="date" id="uk-from"></label><label>Through<input type="date" id="uk-to"></label><button id="uk-reset">Clear filters</button><button id="uk-change">Find a revision</button><button id="uk-random">Surprise me</button></div>
+<p role="status" id="uk-count"></p>
+<div id="uk-calendar"><div class="fine">Monthly records · Select a bar to jump to that month. Gaps mean no matches in the saved index.</div><div id="uk-bars"></div><div class="row" id="uk-axis"></div></div>
+</div>
+<section id="uk-stage" class="dark space">
+<div class="row"><button id="uk-play" class="primary">Play</button><button id="uk-back">← Earlier</button><button id="uk-next">Later →</button><label>Replay<select id="uk-track"><option value="">Matching records</option><option value="family">This warning’s history</option></select></label></div>
+<label class="space"><span id="uk-tick"></span><input type="range" id="uk-step" min="0" max="0" value="0"></label>
+<div id="uk-now"></div><div class="grid"><div><svg id="uk-map" viewBox="0 0 405 455" role="img" aria-label="Approximate UK region markers"></svg><p class="fine">Each dot marks a region named in the archive, not the warning boundary. Choose a dot to filter. Use the region menu for keyboard access.</p></div>
+<div><div class="tag" id="uk-stamp"></div><h2 id="uk-title"></h2>
+<p id="uk-places"></p><div id="uk-details"></div><div id="uk-links"></div>
+<details><summary>Archive identifier</summary><p id="uk-id"></p></details>
+<a id="uk-link">Link to this entry</a></div>
+</div></section>
+</div>
+<section class="panel space"><div class="tag">Weather DataHub · Publication statistics</div><h2>How often does the Met Office revise warnings?</h2><p id="uk-api"></p>
+<div id="uk-control" hidden><div class="row"><label>Weather combination<select id="uk-hazard"></select></label><label>Publication date in the UK<select id="uk-day"></select></label></div><div id="uk-metrics"></div></div>
+<p class="fine">Hourly checks tally changes in the previous 24 hours of the feed. A revision, cancellation and expiry each count separately. These figures describe publishing activity. They cannot establish the number of storms or warnings in force. Regional counts overlap.</p></section>
+<details class="panel"><summary>Sources and coverage</summary>
+<p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
+<p id="uk-edition"></p><p>Replay dates follow the stamp in each library identifier. A stamp can differ from the original issue date or the dates of the weather. The same warning can have several entries. A warning’s history shows all linked versions, including ones outside your filters. We link revisions only where the library supplies a shared identifier. Select a folder to find the original day and document. Regional coverage and archive completeness vary. <a href="https://www.metoffice.gov.uk/research/library-and-archive/publications/national-severe-weather-warning-service">Browse earlier records from 2011 and newer folders</a>.</p>
+<p>Selected region markers use approximate locations on a <a href="https://www.naturalearthdata.com/">Natural Earth</a> outline. The separate <a href="https://datahub.metoffice.gov.uk/docs/g/category/warnings/overview">Met Office Weather Warnings API</a> supplies publication counts only.</p></details>
+</section>
+<div id="canada">
 <noscript>Enable JavaScript for the explorer. <a href="./data/status.json">Download the archive index</a>.</noscript>
 <p id="notice" role="status">Opening saved records…</p>
 <p class="safety"><strong>Historical replay only.</strong> For current conditions and safety instructions, <a href="https://weather.gc.ca/">check official Environment Canada alerts</a>.</p>
@@ -24,4 +57,4 @@
 <details><summary>Source identifiers and downloadable records</summary><div id="files"></div></details>
 <h2>What the animation shows</h2><p>Each step is one saved public CAP message. The clock jumps between issues. The map groups the issuing office and event in a seven-day window. Several storms can appear together. Select a place to step through only messages affecting it. A carried area keeps its own issue time. Earlier wording is the previous saved observation of that area in this group, even across separate episodes.</p><p>We carry an active area until a later message for its area and designation changes it, its listed expiry passes or a cancellation references it. An end or transition is grey for that step. References can lead outside the window. Missing bulletins, changing boundaries, simultaneous notices and collection gaps can leave an incomplete picture. An empty area gives no assurance of safety.</p>
 <p>Contains modified information from Environment and Climate Change Canada, distributed under the <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC data licence</a>. Independent reconstruction. The <a href="https://dd.weather.gc.ca/">MSC archive</a> rotates older originals out. Downloadable extracts preserve wording, identifiers, references and simplified outlines. Map context comes from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Boundaries are approximate.</p><p id="checked"></p>
-<footer><p><a href="/documenttrail/?doc=warnings">How the warning documentation changed</a> · <a href="/datadrawer/">More historical data</a></p><p>By Jeffrey Dyer · <a href="./data/status.json">Collection status and data</a> · <a href="https://github.com/jsdyer/warningreplay#readme">Method and code</a> · {{ISSUE_LINK}}</p><p>Search and comparison run in your browser. Opening a source visits the publisher. Shared links include your selection.</p></footer></main></body></html>
+</div><footer><p><a href="/documenttrail/?doc=warnings">How the warning documentation changed</a> · <a href="/datadrawer/">More historical data</a></p><p>By Jeffrey Dyer · <a href="./data/status.json">Canada collection status</a> · <a href="https://github.com/jsdyer/warningreplay#readme">Method and code</a> · {{ISSUE_LINK}}</p><p>Search and comparison run in your browser. Opening a source visits the publisher. Shared links include your selection.</p></footer></main></body></html>

@@ -28,7 +28,7 @@ export function state(obj) {
   u.search = "";
   for (const [k, v] of Object.entries(obj))
     if (v != null && v !== "") u.searchParams.set(k, v);
-  history.replaceState(null, "", u);
+  if (!$("canada")?.hidden) history.replaceState(null, "", u);
   if ($("share")) $("share").href = u.href;
 }
 export function fail(e) {

@@ -13,6 +13,7 @@ import {
   svg,
   fmt,
 } from "./shared.mjs";
+import { showUK, stopUK } from "./uk.mjs";
 import { frames } from "./model.mjs";
 const offices = {
   CWVR: "Pacific",
@@ -68,6 +69,7 @@ async function start() {
     timer = null;
     $("play").textContent = "Play replay";
   }
+  $("canada").addEventListener("leave",stop);
   function options(want, place, at) {
     stop();
     groups = {};
@@ -460,4 +462,25 @@ async function start() {
   options(p.get("group") || "CWTO|snowfall", p.get("place"), p.get("at"));
 }
 import { project as projectMap } from "./model.mjs";
-start().catch(fail);
+let initialised=false;
+function switchArchive(isUK){
+  $("canada").hidden=isUK;
+  $("britain").hidden=!isUK;
+  $("can-open").setAttribute("aria-pressed",String(!isUK));
+  $("uk-open").setAttribute("aria-pressed",String(isUK));
+  if(isUK){
+    $("canada").dispatchEvent(new Event("leave"));
+    history.replaceState(null,"",$("uk-link").href||"?view=uk");
+    showUK();
+  }else{
+    stopUK();
+    if(!initialised){
+      if(query().get("view")==="uk") history.replaceState(null,"",location.pathname);
+      initialised=true;
+      start().catch(fail);
+    }else history.replaceState(null,"",$("share").href||location.pathname);
+  }
+}
+$("can-open").onclick=()=>switchArchive(false);
+$("uk-open").onclick=()=>switchArchive(true);
+switchArchive(query().get("view")==="uk");

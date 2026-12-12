@@ -1,7 +1,7 @@
 {
   "id": "warningreplay",
   "title": "Warning Replay",
-  "description": "Play Environment Canada bulletins in the order they were issued. Follow a place as the wording, warning area or status changes.",
+  "description": "Replay Canadian weather bulletins or follow UK warning revisions by region, date and hazard on a map.",
   "category": "places",
   "tags": [
     "weather",
@@ -16,7 +16,14 @@
     "map",
     "snow",
     "rain",
-    "wind"
+    "wind",
+    "UK",
+    "NSWWS",
+    "Met Office",
+    "Scotland",
+    "England",
+    "Wales",
+    "Northern Ireland"
   ],
   "icon": "map",
   "url": "/warningreplay/",
@@ -25,6 +32,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Public Environment and Climate Change Canada CAP messages. The archive can have gaps and must never be used for live safety decisions."
+    "detail": "ECCC public bulletins, Met Office Library metadata and UK DataHub publication counts. Historical use only. Coverage can have gaps."
   }
 }

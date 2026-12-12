@@ -315,3 +315,25 @@ li + li {
   display: inline-block;
 }
 #matches a{display:block;flex:1 1 17rem;padding:.75rem;background:#eaf2fa;border-radius:.45rem} #find summary{cursor:pointer;font-weight:700} #find{margin-top:.7rem}
+.switcher {display:flex;gap:.4rem;flex-wrap:wrap}
+.switcher button[aria-pressed="true"] {background:#174c78;color:white;border-color:#174c78}
+#britain button:focus-visible, .switcher button:focus-visible {outline:3px solid #0c8878;outline-offset:3px}
+#uk-stage button:focus-visible {outline-color:#fff}
+#uk-map {display:block;width:100%;max-height:470px;background:#d4edf4;border-radius:.55rem}
+#uk-map .pin {cursor:pointer}
+#uk-map .pin:hover circle {stroke:#062d45;stroke-width:2}
+#uk-details button{display:block;margin:.7rem 0}
+#uk-bars {display:flex;min-height:5rem;align-items:end;height:6rem;gap:1px;margin-top:1rem;background:repeating-linear-gradient(#f2f6fb 0 23px,#dee8f6 23px 24px)}
+#uk-bars button{width:auto;flex:1;min-width:0;max-width:4rem;height:var(--height);min-height:2px;background:#2a6a93;padding:0;border:0;border-radius:2px 2px 0 0}
+#uk-bars button:disabled {background:#b8c8d8}
+#uk-bars button[aria-pressed=true],#uk-bars button:hover:not(:disabled){background:#ca5015;box-shadow:none}
+#uk-axis{justify-content:space-between;font-size:.87rem}
+#uk-track{min-width:0}
+#uk-stage .row label {flex:1 1 13rem}
+#uk-stage .row button {min-width:auto}
+#uk-tick,#uk-count {font-variant-numeric:tabular-nums}
+#uk-metrics{color:#183b68}
+#britain button:disabled{cursor:default;opacity:.65}
+#britain .space{margin-top:1rem}
+#uk-now{display:inline-block;border-radius:.3rem;margin:.4rem 0 .9rem;padding:.25rem .72rem;font-weight:700;color:#14263c;background:#ffe442}
+#uk-now[data-level=Amber]{background:#ffb045} #uk-now[data-level=Red]{background:#a50726;color:white}
