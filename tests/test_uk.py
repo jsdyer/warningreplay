@@ -46,3 +46,36 @@ class UK(unittest.TestCase):
         b.save(out)
         self.assertEqual(parse(out.getvalue()),[["NSWWS_20170101_1210_Y_Ic","Yellow",["Ice","Snow"],["Scotland","Grampian"]]])
         self.assertEqual(available(f'<a href="https://digital.nmla.metoffice.gov.uk/IO_{UUID}/">NSWWS_Metadata_2027</a>'.encode()),[('IO_'+UUID,'NSWWS_Metadata_2027')])
+
+    def test_ods_month_with_and_without_column_headings(self):
+        import zipfile
+        from uk_library import TABLE, ODS
+
+        def row(*values):
+            cells = ''.join(f'<t:table-cell><p>{value}</p></t:table-cell>' for value in values)
+            return f'<t:table-row>{cells}</t:table-row>'
+
+        def workbook(rows, mime=ODS):
+            doc = (f'<doc xmlns:t="{TABLE[1:-1]}">'
+                   f'<t:table t:name="INFO">{row("Ignore this sheet")}</t:table>'
+                   f'<t:table t:name="2026_11">{row("November 2026")}{rows}'
+                   '<t:table-row t:number-rows-repeated="1048544">'
+                   '<t:table-cell t:number-columns-repeated="16384"/></t:table-row>'
+                   '</t:table></doc>')
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr("mimetype", mime)
+                z.writestr("content.xml", doc)
+            return out.getvalue()
+
+        uid = "NSWWS_20261103_0348_Y_Fo"
+        first = row(uid, "03/11/2026", "Yellow", "Fog", "Northern Ireland")
+        for header in ("", row("Warning ID", "Date", "Classification", "Element", "Region")):
+            self.assertEqual(parse(workbook(header + first)),
+                             [[uid, "Yellow", ["Fog"], ["Northern Ireland"]]])
+        for invalid in (workbook(first, b"application/zip"),
+                        workbook(first + first.replace("Yellow", "Blue")),
+                        workbook(first + first.replace("Yellow", "Red")),
+                        workbook(first + row(uid, "03/11/2026", "Yellow", "Fog"))):
+            with self.assertRaises(ValueError):
+                parse(invalid)

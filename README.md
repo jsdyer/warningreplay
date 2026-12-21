@@ -10,7 +10,7 @@ By Jeffrey Dyer. Free access without an account. The public interface reads save
 
 ## Expand or customize
 
-Contains modified information supplied by Environment and Climate Change Canada under the [ECCC data licence](https://eccc-msc.github.io/open-data/licence/readme_en/). Independent historical display only. Always use [official alerts](https://weather.gc.ca/) for safety. Basemap from Natural Earth, public domain, 1:50m. Regenerate map.json with pyshp installed and scripts/basemap.py.
+Contains modified information supplied by Environment and Climate Change Canada under the [ECCC data licence](https://eccc-msc.github.io/open-data/en/licence/). Independent historical display only. Always use [official alerts](https://weather.gc.ca/) for safety. Basemap from Natural Earth, public domain, 1:50m. Regenerate map.json with pyshp installed and scripts/basemap.py.
 
 The collector reads dated MSC Datamart CAP directories for the present and previous UTC day and intervening missed days within the rolling archive. Failed days are retried. The archive starts November 9, 2026. We backfilled the available rolling directories on December 8. The archive search opens seven-day windows by place, hazard, office or date. Counts on its links describe the office and hazard on the end date. The map labels the selected warning area, not a surveyed town position. Each office/day gzip JSON stores unique actual public messages, the original URL and SHA-256, both available languages, original CAP references and deduplicated simplified polygons. Download the files named in status.json and decompress with gzip. Historical coverage is partial. Older XML links expire. Collection is hourly, with every available issue between checks retained. No live push or public alerting service.
 
@@ -33,3 +33,7 @@ The GitHub Actions schedule is `23 * * * *` in UTC. Manual runs use the same wri
 Install Python 3.12, Node 24 and the dependencies in `requirements.txt`. Run `python scripts/collect.py` for an online update. Review changes in `web/data`. Run `python -m unittest discover -s tests`, `node --test tests/*.test.mjs`, then `python scripts/build.py`. Install `tests/browser-requirements.txt` and Playwright Chromium and run `python tests/browser_smoke.py`. Serve `dist/` locally with `python -m http.server -d dist`. GitHub Pages publishes the validated main build. Keep Pages set to GitHub Actions and grant the existing CoolCode watchdog App repository access if its installation is selective.
 
 Source records retain their publishers’ terms. CoolCode is independent of the publishers. Status times describe the checks. The dates shown beside individual records describe the evidence.
+
+### UK library workbook formats
+
+The weekly check reads Excel and OpenDocument spreadsheets. The [2026 metadata workbook](https://digital.nmla.metoffice.gov.uk/IO_13fefe34-fc8e-4609-892d-f236d5e2b89f/) added November in OpenDocument format. That sheet starts with a title and then the first warning. The collector recognises the optional column headings and applies the same warning, time, colour, region and duplicate checks to both formats. The hourly DataHub series remains separate.
