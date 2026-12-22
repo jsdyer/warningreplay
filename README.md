@@ -37,3 +37,7 @@ Source records retain their publishers’ terms. CoolCode is independent of the 
 ### UK library workbook formats
 
 The weekly check reads Excel and OpenDocument spreadsheets. The [2026 metadata workbook](https://digital.nmla.metoffice.gov.uk/IO_13fefe34-fc8e-4609-892d-f236d5e2b89f/) added November in OpenDocument format. That sheet starts with a title and then the first warning. The collector recognises the optional column headings and applies the same warning, time, colour, region and duplicate checks to both formats. The hourly DataHub series remains separate.
+
+## Looking beyond the Datamart window
+
+ECCC confirmed the 30-day CAP availability window on December 21, 2026. The Canada view links to the [Pelmorex public alert archive](https://alertsarchive.pelmorex.com/en.php) for independent lookups. This link does not add its messages to the replay, change the collector, or imply reuse permission.
