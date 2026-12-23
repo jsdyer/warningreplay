@@ -69,6 +69,24 @@ class Polar(TestCase):
         self.assertEqual(polar.collect(None, STAMP, lambda: polar.fetch("", "a+b", send))["status"], "missing")
         self.assertIsNone(polar.NoRedirect().redirect_request())
 
+    def test_both_mypage_copy_buttons_produce_one_identical_request(self):
+        forms = []
+        def submit(req, size):
+            forms.append(req.data)
+            raise polar.Failure("rejected")
+
+        raw = "example+app@example.invalid:forecast%3A"
+        encoded = "example%2Bapp%40example.invalid%3Aforecast%253A"
+        for value in (raw, encoded, encoded.replace("%3A", "%3a")):
+            with self.assertRaises(polar.Failure):
+                polar.fetch(value, " test%2B+&= \r\n", submit)
+        self.assertEqual(len(forms), 3)
+        self.assertEqual(len(set(forms)), 1)
+        self.assertEqual(parse_qs(forms[0].decode()), dict(
+            client_id=[raw], client_secret=[" test%2B+&= "],
+            scope=["api"], grant_type=["client_credentials"]))
+        self.assertEqual(polar.client_id("custom%3Aname"), "custom%3Aname")
+
     def test_fixed_error_classes_only(self):
         for code, status in [(400, "invalid"), (401, "rejected"), (403, "upstream"),
                              (429, "quota"), (502, "upstream"), (302, "upstream")]:

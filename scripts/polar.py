@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import re
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 KEYS = ("BARENTSWATCH_CLIENT_ID", "BARENTSWATCH_CLIENT_SECRET")
@@ -82,9 +82,20 @@ def request(req, limit):
             raise Failure("upstream", reason) from None
 
 
+def client_id(value):
+    """MyPage offers raw and URL-encoded copies. The form encoder needs the raw ID."""
+    value = value.strip()
+    if "@" not in value and ":" not in value and re.fullmatch(
+        r".+%40.+%3[aA].+", value
+    ):
+        # Decode just the encoded ID once. A literal plus is part of the ID.
+        return unquote(value, errors="strict")
+    return value
+
+
 def fetch(client, secret, send=request):
-    client, secret = client.strip(), secret.strip()
-    if not client or not secret:
+    client, secret = client_id(client), secret.rstrip("\r\n")
+    if not client or not secret.strip():
         raise Failure("missing")
     form = urlencode(dict(client_id=client, client_secret=secret, scope="api",
                           grant_type="client_credentials")).encode()
