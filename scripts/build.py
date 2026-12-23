@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from navigation import finish_navigation
 from search_metadata import add_search_metadata
+from polar import health as polar_health
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -107,6 +108,10 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        polar = stage / "data/polar.json"
+        if polar.exists():
+            rows = polar_health(json.loads(polar.read_text()))
+            (stage / "api-health.json").write_text(json.dumps(rows) + "\n")
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         common = read_common_pages(root)
