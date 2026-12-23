@@ -48,3 +48,43 @@ def check(p, w):
     assert "No matches" in p.inner_text("#uk-count")
     p.click("#uk-reset")
     assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")
+    p.click("#polar-open")
+    p.wait_for_function("!document.getElementById('polar-status').textContent.startsWith('Reading')")
+    assert p.is_visible("#polar")
+    p.click("#polar-snow")
+    assert "1.5 metres" in p.inner_text("#polar-troms")
+    p.click("#polar-forecast")
+    assert "cancelled" in p.inner_text("#polar-finnmark")
+    assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")
+    if p.is_visible("#polar-ready"):
+        assert p.locator("#polar-grid button").count() == 24
+    else:
+        assert "No verified check" in p.inner_text("#polar-status")
+    p.click("#can-open")
+    p.wait_for_selector(ready)
+    assert p.is_visible("#canada") and not p.is_visible("#polar")
+    assert "view=polar" not in p.url
+
+
+def polar_fixture(p, url):
+    first,second,third=("2026-12-19T10:00:00Z","2026-12-19T10:43:00Z","2026-12-20T11:00:00Z")
+    samples=[dict(at=first,sent=[first]),dict(at=second,sent=[]),dict(at=third,sent=[])]
+    doc=dict(checked=third,count=0,samples=samples,status="upstream",last_attempt="2026-12-20T13:00:00Z")
+    p.route("**/data/polar.json",lambda r:r.fulfill(json=doc))
+    p.goto(url+"?view=polar")
+    p.wait_for_selector("#polar-ready")
+    assert "Check failed" in p.inner_text("#polar-status")
+    assert "0 alerts" in p.inner_text("#polar-count")
+    p.click("#polar-active")
+    assert "1 alert" in p.inner_text("#polar-count")
+    assert "Alert issued" in p.inner_text("#polar-times")
+    p.select_option("#polar-sample","1")
+    assert "Lower count" in p.inner_text("#polar-delta")
+    p.click("#polar-next")
+    assert "2026-12-20" in p.inner_text("#polar-count")
+    p.locator("#polar-grid button").first.click()
+    assert "No check" in p.inner_text("#polar-count")
+    p.reload()
+    p.wait_for_selector("#polar-ready")
+    assert "No check" in p.inner_text("#polar-count")
+    assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")

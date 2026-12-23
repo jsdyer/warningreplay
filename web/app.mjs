@@ -14,6 +14,7 @@ import {
   fmt,
 } from "./shared.mjs";
 import { showUK, stopUK } from "./uk.mjs";
+import { showPolar } from "./polar.mjs";
 import { frames } from "./model.mjs";
 const offices = {
   CWVR: "Pacific",
@@ -463,11 +464,21 @@ async function start() {
 }
 import { project as projectMap } from "./model.mjs";
 let initialised=false;
-function switchArchive(isUK){
-  $("canada").hidden=isUK;
+function switchArchive(view){
+  const isUK = view === "uk", polar = view === "polar";
+  $("canada").hidden=isUK || polar;
   $("britain").hidden=!isUK;
-  $("can-open").setAttribute("aria-pressed",String(!isUK));
+  $("polar").hidden=!polar;
+  $("can-open").setAttribute("aria-pressed",String(!isUK && !polar));
   $("uk-open").setAttribute("aria-pressed",String(isUK));
+  $("polar-open").setAttribute("aria-pressed",String(polar));
+  if (polar) {
+    $("canada").dispatchEvent(new Event("leave"));
+    stopUK();
+    if(query().get("view") !== "polar") history.replaceState(null, "", $("polar-link").href || "?view=polar");
+    showPolar();
+    return;
+  }
   if(isUK){
     $("canada").dispatchEvent(new Event("leave"));
     history.replaceState(null,"",$("uk-link").href||"?view=uk");
@@ -475,12 +486,13 @@ function switchArchive(isUK){
   }else{
     stopUK();
     if(!initialised){
-      if(query().get("view")==="uk") history.replaceState(null,"",location.pathname);
+      if(query().has("view")) history.replaceState(null,"",location.pathname);
       initialised=true;
       start().catch(fail);
     }else history.replaceState(null,"",$("share").href||location.pathname);
   }
 }
-$("can-open").onclick=()=>switchArchive(false);
-$("uk-open").onclick=()=>switchArchive(true);
-switchArchive(query().get("view")==="uk");
+$("can-open").onclick=()=>switchArchive("canada");
+$("uk-open").onclick=()=>switchArchive("uk");
+$("polar-open").onclick=()=>switchArchive("polar");
+switchArchive(query().get("view"));

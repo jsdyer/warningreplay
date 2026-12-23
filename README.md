@@ -1,9 +1,9 @@
 # [Warning Replay](https://coolcode.ca/warningreplay/)
 
-Replay Canadian weather bulletins or follow UK warning revisions by region, date and hazard on a map.
+Replay Canadian weather bulletins, follow UK warning revisions on a map or explore Norway’s hourly polar low checks.
 
 <!-- coolcode:guide -->
-Play a sequence or step one bulletin at a time. Read what changed for one area and check the source message. In United Kingdom, try Scotland wind and choose Find a revision. Replay the linked versions to see which regions changed. The separate DataHub totals count publication changes. Check official sources for current warnings.
+Play a sequence or step one bulletin at a time. In United Kingdom, try Scotland wind and choose Find a revision to see which regions changed. In Norway, choose a UTC hour. Zero means the check returned no polar low alerts. A dash means there is no saved check. Check official sources for current warnings.
 <!-- /coolcode:guide -->
 
 By Jeffrey Dyer. Free access without an account. The public interface reads saved files. Searches stay in the browser. Shared URLs can contain the selection.
@@ -27,6 +27,8 @@ The [Met Office Weather DataHub API](https://datahub.metoffice.gov.uk/docs/g/cat
 Under Expand or customize, change the first metadata year or the approved library folders in `scripts/uk-library.json`. The weekly check discovers new years from the folders. Keep earlier published years. The normal hourly workflow runs `python scripts/uk_library.py` and skips the library download until seven days have passed. Set the GitHub Actions repository secret `METOFFICE_WARNINGS_API_KEY` for `python scripts/uk.py`. Use the main workflow’s Run workflow button to check the feed immediately. On failure the previous verified file remains available and the review job flags the check. For the map only, install pyshp and run `python scripts/uk_map.py`. Search runs on this device. The UK share link includes filters and the typed search in a URL fragment.
 
 ## Norway’s polar low checks
+
+In [Norway · Polar lows](https://coolcode.ca/warningreplay/?view=polar) choose any hour in the archive. If that hour contains several checks, pick a time to inspect their individual counts. Earlier and Later skip missing observations. Shared links preserve an exact check where available. The Finnmark and Troms examples are separate historical cases from MET Norway. They do not populate the time series.
 
 The hourly collector reads the [active polar low list](https://developer.barentswatch.no/docs/polarlows/) from the Norwegian Meteorological Institute. [Data delivered by BarentsWatch](https://www.barentswatch.no/polarelavtrykk/). [API terms](https://www.barentswatch.no/en/articles/api-terms-and-conditions/) and [Norwegian Licence for Open Government Data](https://data.norge.no/nlod/en). CoolCode independently counts returned entries and keeps their original issue timestamps. This historical sample cannot establish current safety or count storms. An alert can appear in several checks. A successful empty list counts as zero. A failed or missing check has no observation.
 

@@ -1,7 +1,7 @@
 {
   "id": "warningreplay",
   "title": "Warning Replay",
-  "description": "Replay Canadian weather bulletins or follow UK warning revisions by region, date and hazard on a map.",
+  "description": "Replay Canadian weather bulletins, follow UK warning revisions on a map or explore Norway’s hourly polar low checks.",
   "category": "places",
   "tags": [
     "weather",
@@ -23,7 +23,10 @@
     "Scotland",
     "England",
     "Wales",
-    "Northern Ireland"
+    "Northern Ireland",
+    "Norway",
+    "polar lows",
+    "BarentsWatch"
   ],
   "icon": "map",
   "url": "/warningreplay/",
@@ -32,6 +35,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ECCC public bulletins, Met Office Library metadata and UK DataHub publication counts. Historical use only. Coverage can have gaps."
+    "detail": "ECCC public bulletins, Met Office warning archives and publication counts, and Norwegian Meteorological Institute polar low checks via BarentsWatch. Historical use only. Coverage can have gaps."
   }
 }

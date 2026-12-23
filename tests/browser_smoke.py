@@ -6,7 +6,7 @@ from threading import Thread
 from functools import partial
 import os, shutil
 from playwright.sync_api import sync_playwright
-from exercise import check, ready
+from exercise import check, ready, polar_fixture
 
 root = Path(__file__).resolve().parents[1]
 
@@ -64,6 +64,9 @@ with sync_playwright() as p:
             "document.documentElement.scrollWidth <= innerWidth"
         ), width
         check(page, width)
+        if not live:
+            polar_fixture(page, url)
+            page.screenshot(path=out / f"polar-fixture-{width}.png", full_page=True)
         assert not errors, errors
         c.close()
     b.close()

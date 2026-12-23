@@ -1,13 +1,49 @@
 <!doctype html>
 <html lang="en-CA" data-theme="custom"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{DESCRIPTION}}"><title>Explore Canadian and UK weather warnings on a map · CoolCode</title>
+<meta name="description" content="{{DESCRIPTION}}"><title>Replay Canadian and UK weather warnings and Norway’s polar low alerts · CoolCode</title>
 <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to the tool</a>
 <header class="mast"><div class="wrap"><a href="/">CoolCode.ca</a> / <a href="./">{{TITLE}}</a><a class="right" href="{{SOURCE_URL}}">Source code ↗</a></div></header>
-<main id="main" class="wrap"><div class="intro"><div class="eyebrow">Weather archive  /  Canada and the UK</div><h1>Warning Replay</h1><p class="lead">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
-<nav class="switcher" aria-label="Choose an archive"><button id="can-open" aria-pressed="true" aria-controls="canada">Canada</button><button id="uk-open" aria-pressed="false" aria-controls="britain">United Kingdom</button></nav>
+<main id="main" class="wrap"><div class="intro"><div class="eyebrow">Weather archive  /  Canada, UK and Norway</div><h1>Warning Replay</h1><p class="lead">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<nav class="switcher" aria-label="Choose an archive"><button id="can-open" aria-pressed="true" aria-controls="canada">Canada</button><button id="uk-open" aria-pressed="false" aria-controls="britain">United Kingdom</button><button id="polar-open" aria-pressed="false" aria-controls="polar">Norway · Polar lows</button></nav>
+<section id="polar" hidden>
+<p class="safety"><strong>Historical checks only.</strong> For current alerts, visit <a href="https://www.barentswatch.no/polarelavtrykk/">Norway’s polar low map</a>. Never use this replay for navigation or safety decisions.</p>
+<p class="fine">Norwegian Meteorological Institute · <a href="https://www.barentswatch.no/polarelavtrykk/">Data delivered by BarentsWatch</a></p>
+<p id="polar-status" role="status">Reading the saved checks…</p>
+<div id="polar-ready" hidden>
+<div class="panel">
+<div class="tag">Polar low archive · UTC</div>
+<h2>When did an alert appear in the feed?</h2>
+<div class="row"><label>Day in UTC<select id="polar-day"></select></label><button id="polar-active">Last check with alerts</button><button id="polar-latest">Latest check</button></div>
+<p id="polar-total"></p>
+<div id="polar-grid" role="group" aria-label="Hourly checks in UTC"></div>
+<p class="fine">Choose an hour. Numbers show alerts in the last successful check that hour. A dash means no saved check. An empty list gives no assurance of safety.</p>
+</div>
+<section class="dark" id="polar-readout">
+<div class="row"><label id="polar-picker">Saved check<select id="polar-sample"></select></label><button id="polar-prev">← Earlier check</button><button id="polar-next">Later check →</button></div>
+<div aria-live="polite" aria-atomic="true"><h2 id="polar-count"></h2><p id="polar-delta"></p><ul id="polar-times"></ul></div>
+<a id="polar-link">Link to this hour</a>
+</section>
+</div>
+<section class="panel">
+<div class="tag">Earlier cases · MET Norway reports</div>
+<h2>Why can a warning disappear?</h2>
+<p>A polar low is a compact winter storm over cold seas. A small shift in its forecast track can change which stretch of coast expects severe weather.</p>
+<div class="row"><button id="polar-forecast" aria-pressed="true">Finnmark · 2025</button><button id="polar-snow" aria-pressed="false">Troms · 2022</button></div>
+<div id="polar-case" aria-live="polite">
+<p id="polar-finnmark"><strong>17–20 January 2025.</strong> Two models pointed to a severe polar low near Finnmark. Forecasters issued a warning. Later runs shifted its track, and forecasters cancelled the warning. <a href="https://www.met.no/publikasjoner/met-info/met-info-2025/_/attachment/inline/4d41d86b-c200-40da-be43-74b7ef825e5e%3A13f42d909f3c5620d3e168892abf6ff5a66f66e9/MET-info-31-2025.pdf#page=15">Compare the six forecast maps in figure 5 (PDF)</a>.</p>
+<p id="polar-troms" hidden><strong>16 December 2022.</strong> A polar low reached Andøya and Senja. Some locations recorded more than 1.5 metres of fresh snow in 24 hours. An alert count alone cannot tell you the local impact. <a href="https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/polare-lavtrykk">See MET Norway’s explanation and satellite images</a>.</p>
+</div>
+<p class="fine">These examples predate the hourly archive. A drop in the feed count alone cannot tell us why an alert disappeared.</p>
+</section>
+<details class="panel"><summary>Source, dates and missing hours</summary>
+<p>CoolCode checks the <a href="https://developer.barentswatch.no/docs/polarlows/">active polar low list</a> about once an hour and keeps up to 30 days of successful checks. Each entry in one response counts once, even when issue times coincide. One alert may persist across checks. Adding the counts would overstate the number of distinct warnings.</p>
+<p>The issue time comes from the alert. The check time is when CoolCode requested the list. A failed, missed or future check never counts as zero. There may be gaps between checks. No alert wording, tracks or instructions are reproduced.</p>
+<p><a href="./data/polar.json">Saved checks (JSON)</a> · <a href="https://www.barentswatch.no/en/articles/api-terms-and-conditions/">BarentsWatch terms</a> · <a href="https://data.norge.no/nlod/en">Norwegian Licence for Open Government Data</a></p>
+</details>
+</section>
 <section id="britain" hidden>
 <p class="safety"><strong>Historical records only.</strong> For current warnings, visit the <a href="https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings">Met Office</a>. This archive cannot establish whether a place is safe.</p>
 <small id="uk-credit">Powered by Met Office data</small>
@@ -60,5 +96,5 @@
 <p>For earlier events, try <a href="https://alertsarchive.pelmorex.com/en.php">Pelmorex’s public alert archive</a>. Match the issuer, issue time and message identifier, then follow the references to updates. This separate archive has its own terms. No Pelmorex files are imported here.</p></details>
 <h2>What the animation shows</h2><p>Each step is one saved public CAP message. The clock jumps between issues. The map groups the issuing office and event in a seven-day window. Several storms can appear together. Select a place to step through only messages affecting it. A carried area keeps its own issue time. Earlier wording is the previous saved observation of that area in this group, even across separate episodes.</p><p>We carry an active area until a later message for its area and designation changes it, its listed expiry passes or a cancellation references it. An end or transition is grey for that step. References can lead outside the window. Missing bulletins, changing boundaries, simultaneous notices and collection gaps can leave an incomplete picture. An empty area gives no assurance of safety.</p>
 <p>Contains modified information from Environment and Climate Change Canada, distributed under the <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC data licence</a>. Independent reconstruction. The <a href="https://dd.weather.gc.ca/">MSC archive</a> rotates older originals out. Downloadable extracts preserve wording, identifiers, references and simplified outlines. Map context comes from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Boundaries are approximate.</p><p id="checked"></p>
-</div><footer><p><a href="./data/polar.json">Historical polar low checks</a> from the Norwegian Meteorological Institute · <a href="https://www.barentswatch.no/polarelavtrykk/">Data delivered by BarentsWatch</a></p>
+</div><footer>
 <p><a href="/documenttrail/?doc=warnings">How the warning documentation changed</a> · <a href="/datadrawer/">More historical data</a></p><p>By Jeffrey Dyer · <a href="./data/status.json">Canada collection status</a> · <a href="https://github.com/jsdyer/warningreplay#readme">Method and code</a> · {{ISSUE_LINK}}</p><p>Search and comparison run in your browser. Opening a source visits the publisher. Shared links include your selection.</p></footer></main></body></html>

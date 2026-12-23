@@ -65,18 +65,28 @@ class Polar(TestCase):
             self.assertEqual(req.get_header("Authorization"), "Bearer fixture")
             self.assertIsNone(req.data)
             return []
-        self.assertEqual(polar.fetch("a@b:demo", "a+b", send), [])
+        self.assertEqual(polar.fetch(" a@b:demo\n", "a+b\r\n", send), [])
         self.assertEqual(polar.collect(None, STAMP, lambda: polar.fetch("", "a+b", send))["status"], "missing")
         self.assertIsNone(polar.NoRedirect().redirect_request())
 
     def test_fixed_error_classes_only(self):
-        for code, status in [(400, "rejected"), (401, "rejected"), (403, "rejected"),
+        for code, status in [(400, "invalid"), (401, "rejected"), (403, "upstream"),
                              (429, "quota"), (502, "upstream"), (302, "upstream")]:
             with patch.object(polar, "build_opener") as op:
                 op.return_value.open.side_effect = HTTPError(polar.TOKEN, code, "omit", {}, io.BytesIO(b"omit"))
                 doc = polar.collect(None, STAMP, lambda: polar.fetch("demo", "fixture"))
                 self.assertEqual(doc["status"], status)
                 self.assertNotIn("omit", json.dumps(doc))
+
+    def test_scope_and_client_are_distinguished_without_echoing_details(self):
+        for error in ("invalid_client", "invalid_scope", "omit"):
+            with patch.object(polar, "build_opener") as op, patch("sys.stdout", new_callable=io.StringIO) as log:
+                body = json.dumps(dict(error=error, error_description="omit")).encode()
+                op.return_value.open.side_effect = HTTPError(polar.TOKEN, 400, "omit", {}, io.BytesIO(body))
+                doc = polar.collect(None, STAMP, lambda: polar.fetch("demo", "fixture"))
+                self.assertNotIn("omit", log.getvalue() + json.dumps(doc))
+                self.assertIn("token HTTP 400" if error == "omit" else "token: " + error, log.getvalue())
+                self.assertEqual(doc["status"], "invalid" if error == "omit" else "rejected")
 
     def test_workflow_flags_failure_with_no_provider_content(self):
         with tempfile.TemporaryDirectory() as d:

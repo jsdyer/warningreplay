@@ -19,6 +19,21 @@ WINDOW = timedelta(days=30)
 class Failure(Exception):
     """Only fixed classifications are allowed in public receipts."""
 
+    def __init__(self, status, reason=None):
+        super().__init__(status)
+        self.reason = reason
+
+
+OAUTH_ERRORS = ("invalid_client", "invalid_scope", "unauthorized_client",
+                "invalid_request", "unsupported_grant_type", "invalid_grant")
+
+
+def check_oauth(data):
+    error = data.get("error") if isinstance(data, dict) else None
+    if error in OAUTH_ERRORS:
+        kind = "rejected" if error in ("invalid_client", "invalid_scope", "unauthorized_client") else "invalid"
+        raise Failure(kind, "token: " + error)
+
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -48,23 +63,35 @@ def request(req, limit):
             return json.loads(data)
     except HTTPError as exc:
         with exc:
-            if exc.code in (401, 403) or (exc.code == 400 and req.full_url == TOKEN):
-                raise Failure("rejected") from None
+            token = req.full_url == TOKEN
+            stage = "token" if token else "alerts"
+            if token and exc.code in (400, 401, 403):
+                try:
+                    check_oauth(json.loads(exc.read(4096)))
+                except (ValueError, OSError):
+                    pass
+            reason = stage + " HTTP " + str(exc.code)
+            # A generic denial can be an upstream or network policy. Only an
+            # explicit OAuth rejection identifies a client or scope problem.
+            if exc.code == 401:
+                raise Failure("rejected", reason) from None
+            if exc.code == 400:
+                raise Failure("invalid", reason) from None
             if exc.code == 429:
-                raise Failure("quota") from None
-            raise Failure("upstream") from None
+                raise Failure("quota", reason) from None
+            raise Failure("upstream", reason) from None
 
 
 def fetch(client, secret, send=request):
-    if not client.strip() or not secret.strip():
+    client, secret = client.strip(), secret.strip()
+    if not client or not secret:
         raise Failure("missing")
     form = urlencode(dict(client_id=client, client_secret=secret, scope="api",
                           grant_type="client_credentials")).encode()
     auth = send(Request(TOKEN, data=form,
                         headers={"Content-Type": "application/x-www-form-urlencoded"}), 65536)
     require(isinstance(auth, dict))
-    if auth.get("error") in ("invalid_client", "invalid_scope", "unauthorized_client"):
-        raise Failure("rejected")
+    check_oauth(auth)
     require(str(auth.get("token_type", "")).lower() == "bearer")
     bearer = auth.get("access_token")
     require(isinstance(bearer, str) and re.fullmatch(r"[\w.~+/\-=]+", bearer, re.ASCII))
@@ -117,6 +144,9 @@ def collect(previous, stamp, load):
         sent = issues(load(), at)
     except Failure as exc:
         doc["status"] = str(exc) if str(exc) in ERRORS else "invalid"
+        if exc.reason and (exc.reason in {"token: " + s for s in OAUTH_ERRORS}
+                           or re.fullmatch(r"(?:token|alerts) HTTP [1-5][0-9]{2}", exc.reason)):
+            print("BarentsWatch check stopped at", exc.reason)
     except (ValueError, TypeError, OverflowError, RecursionError):
         doc["status"] = "invalid"
     except Exception:
