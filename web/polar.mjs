@@ -1,5 +1,6 @@
 import {$, el, get, query, select, stamp} from "./shared.mjs";
 import {hourKey, dayOf, timeline, compare} from "./polar-model.mjs";
+import {archiveMap} from "./polar-archive.mjs";
 
 let started = false;
 function example(forecast) {
@@ -12,14 +13,18 @@ $("polar-forecast").onclick = () => example(true);
 $("polar-snow").onclick = () => example(false);
 
 export async function showPolar() {
+  const params = query();
+  archiveMap(params.get("record"));
   if (started) return;
   started = true;
-  const target = query().get("at");
+  const target = params.get("at");
   try {
     const doc = await get("./data/polar.json");
     const model = timeline(doc);
     if (!model.rows.length) {
-      $("polar-status").textContent = "No verified check yet. The last attempt was " + stamp(doc.last_attempt) + ". Try one of the earlier cases below.";
+      $("polar-status").textContent = "No verified check yet. The attempt at " + stamp(doc.last_attempt) +
+        " failed. The alert count is unknown. The historical maps below use a separate archive.";
+      $("polar-status").classList.add("safety");
       started = false;
       return;
     }
@@ -39,6 +44,7 @@ export async function showPolar() {
 }
 
 function explorer({days, rows, byHour, cells, adjacent}, target) {
+  let initializing = true;
   const buttons = Array.from({length: 24}, () => el("button"));
   $("polar-grid").replaceChildren(...buttons);
   select("polar-day", days.map(d => [d, d]), days[0]);
@@ -88,7 +94,9 @@ function explorer({days, rows, byHour, cells, adjacent}, target) {
       el("li", "Alert issued " + stamp(new Date(t).toISOString()))));
     const url = "?view=polar&at=" + encodeURIComponent(row?.at || key);
     $("polar-link").href = url;
-    if (!$("polar").hidden) history.replaceState(null, "", url);
+    // A map link must work whichever file loads first.
+    const preserve = initializing && (query().has("record") || location.hash);
+    if (!$("polar").hidden && !preserve) history.replaceState(null, "", url);
   }
   const exact = rows.findIndex(r => r.at === target);
   if (exact >= 0) jump(exact);
@@ -98,4 +106,5 @@ function explorer({days, rows, byHour, cells, adjacent}, target) {
     jump(rows.length - 1);
     if (target) $("polar-status").textContent += " That check is unavailable. Showing the latest one.";
   }
+  initializing = false;
 }

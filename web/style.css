@@ -365,6 +365,19 @@ li + li {
 #polar-readout a { color:#dcffff; }
 #polar-readout h2 { margin-top:1rem; font-variant-numeric:tabular-nums; }
 #polar-case { padding-left:1rem; border-left:4px solid #2f8595; }
+#polar-history .grid { margin-top:1rem; }
+#polar-history #polar-position { display:block; margin-top:1rem; }
+#polar-map { display:block; width:100%; border-radius:.6rem; background:#0f3451; }
+#polar-map text { font-size:14px; font-weight:660; fill:#fff; stroke:#0f3451; stroke-width:3; paint-order:stroke; }
+#polar-label { margin-top:.85rem; font-size:1.56rem; }
+#polar-level { display:inline-block; background:#fde68a; color:#332514; border-radius:.45rem; padding:.32rem .78rem; font-weight:700; }
+#polar-level[data-level=green] { background:#ace9d8; color:#064539; }
+#polar-level[data-level=orange] { background:#ffae59; }
+#polar-level[data-level=red] { background:#9e1d35; color:white; }
+.polar-details { font-variant-numeric:tabular-nums; }
+.polar-details dt { font-size:.85rem; font-weight:700; }
+.polar-details dd { margin:0 0 .8rem; }
+#polar-archive-credit { max-width:none; }
 @media (max-width: 740px) { #polar-grid { grid-template-columns:repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 395px) { #polar-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
 @media print {

@@ -10,6 +10,8 @@
 <nav class="switcher" aria-label="Choose an archive"><button id="can-open" aria-pressed="true" aria-controls="canada">Canada</button><button id="uk-open" aria-pressed="false" aria-controls="britain">United Kingdom</button><button id="polar-open" aria-pressed="false" aria-controls="polar">Norway · Polar lows</button></nav>
 <section id="polar" hidden>
 <p class="safety"><strong>Historical checks only.</strong> For current alerts, visit <a href="https://www.barentswatch.no/polarelavtrykk/">Norway’s polar low map</a>. Never use this replay for navigation or safety decisions.</p>
+<p class="fine"><a href="#polar-history">Replay archived warning areas ↓</a> · <a href="#polar-hourly">Inspect hourly checks ↓</a></p>
+<h2 id="polar-hourly">Hourly polar low checks</h2>
 <p class="fine">Norwegian Meteorological Institute · <a href="https://www.barentswatch.no/polarelavtrykk/">Data delivered by BarentsWatch</a></p>
 <p id="polar-status" role="status">Reading the saved checks…</p>
 <div id="polar-ready" hidden>
@@ -27,6 +29,35 @@
 <a id="polar-link">Link to this hour</a>
 </section>
 </div>
+<section class="panel" id="polar-history">
+<div class="tag">MET Norway · Selected archive months</div>
+<h2>Where did the warning apply?</h2>
+<p id="polar-history-status" role="status">Opening archived warning areas…</p>
+<div id="polar-history-body" hidden>
+<div class="row"><label>Archive month<select id="polar-month"></select></label><button id="polar-back">← Earlier</button><button id="polar-forward">Later →</button></div>
+<label class="space"><span id="polar-position"></span><input type="range" id="polar-index" min="0" max="0" value="0"></label>
+<div class="grid">
+<div>
+<svg id="polar-map" viewBox="0 0 440 435" role="img" aria-label="Archived warning area in Northern Europe"></svg>
+<p class="fine">The outlined shape is the area in one message. The map never estimates a storm’s track. Land is shown in pale blue.</p>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div id="polar-level"></div>
+<h3 id="polar-label"></h3><p id="polar-area"></p>
+<dl class="polar-details">
+<dt>Published by MET Norway</dt><dd id="polar-published"></dd>
+<dt>Message interval</dt><dd id="polar-interval"></dd>
+<dt>CAP identifier</dt><dd id="polar-record"></dd>
+</dl>
+<a id="polar-cap">Read the original CAP message</a> · <a id="polar-bookmark">Link to this map</a>
+</div>
+</div>
+<p class="fine" id="polar-archive-credit"></p>
+</div>
+<details><summary>How the archive works</summary>
+<p>The replay includes selected fields from every matching message returned by the <a href="https://api.met.no/weatherapi/metalerts/2.0/documentation">MET Norway archive</a> for those months. Message order follows the publication time in the RSS feed. The interval shown comes from GeoJSON. Updates can refer to earlier alerts, and successive entries can describe different storms. Green can mark a downgrade.</p>
+<p>Based on data from the Norwegian Meteorological Institute under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. CoolCode matched RSS and GeoJSON by identifier, extracted the dates and areas, and drew each outline over a simplified <a href="https://www.naturalearthdata.com/">Natural Earth</a> coastline. This archive is separate from the hourly checks.</p></details>
+</section>
 <section class="panel">
 <div class="tag">Earlier cases · MET Norway reports</div>
 <h2>Why can a warning disappear?</h2>
@@ -36,7 +67,7 @@
 <p id="polar-finnmark"><strong>17–20 January 2025.</strong> Two models pointed to a severe polar low near Finnmark. Forecasters issued a warning. Later runs shifted its track, and forecasters cancelled the warning. <a href="https://www.met.no/publikasjoner/met-info/met-info-2025/_/attachment/inline/4d41d86b-c200-40da-be43-74b7ef825e5e%3A13f42d909f3c5620d3e168892abf6ff5a66f66e9/MET-info-31-2025.pdf#page=15">Compare the six forecast maps in figure 5 (PDF)</a>.</p>
 <p id="polar-troms" hidden><strong>16 December 2022.</strong> A polar low reached Andøya and Senja. Some locations recorded more than 1.5 metres of fresh snow in 24 hours. An alert count alone cannot tell you the local impact. <a href="https://www.met.no/vaer-og-klima/ekstremvaervarsler-og-andre-farevarsler/vaerfenomener-som-kan-gi-farevarsel-fra-met/polare-lavtrykk">See MET Norway’s explanation and satellite images</a>.</p>
 </div>
-<p class="fine">These examples predate the hourly archive. A drop in the feed count alone cannot tell us why an alert disappeared.</p>
+<p class="fine">These accounts predate the hourly archive. A drop in the feed count alone cannot tell us why an alert disappeared.</p>
 </section>
 <details class="panel"><summary>Source, dates and missing hours</summary>
 <p>CoolCode checks the <a href="https://developer.barentswatch.no/docs/polarlows/">active polar low list</a> about once an hour and keeps up to 30 days of successful checks. Each entry in one response counts once, even when issue times coincide. One alert may persist across checks. Adding the counts would overstate the number of distinct warnings.</p>

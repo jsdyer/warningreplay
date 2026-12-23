@@ -51,6 +51,16 @@ def check(p, w):
     p.click("#polar-open")
     p.wait_for_function("!document.getElementById('polar-status').textContent.startsWith('Reading')")
     assert p.is_visible("#polar")
+    p.wait_for_selector("#polar-history-body")
+    assert p.locator("#polar-map path").count() >= 3
+    original = p.inner_text("#polar-record")
+    p.click("#polar-forward")
+    assert p.inner_text("#polar-record") != original
+    p.click("#polar-back")
+    assert p.inner_text("#polar-record") == original
+    p.select_option("#polar-month", "2022-12")
+    assert p.inner_text("#polar-record") != original
+    assert p.inner_text("#polar-record") in p.locator("#polar-cap").get_attribute("href")
     p.click("#polar-snow")
     assert "1.5 metres" in p.inner_text("#polar-troms")
     p.click("#polar-forecast")
@@ -87,4 +97,23 @@ def polar_fixture(p, url):
     p.reload()
     p.wait_for_selector("#polar-ready")
     assert "No check" in p.inner_text("#polar-count")
+    assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")
+    p.wait_for_selector("#polar-history-body")
+    p.select_option("#polar-month","2022-12")
+    p.click("#polar-forward")
+    selected = p.inner_text("#polar-record")
+    assert selected in p.url and "#polar-history" in p.url
+    p.add_init_script("""const originalFetch = window.fetch.bind(window);
+      window.fetch = async (...args) => {
+        const response = await originalFetch(...args);
+        if (String(args[0]).includes('polar-archive.json'))
+          await new Promise(done => setTimeout(done, 650));
+        return response;
+      }""")
+    p.reload()
+    p.wait_for_selector("#polar-ready")
+    p.wait_for_selector("#polar-history-body")
+    assert p.inner_text("#polar-record") == selected
+    assert p.input_value("#polar-month") == "2022-12"
+    assert selected in p.url and "#polar-history" in p.url
     assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")
