@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 import gzip, sys, re
 
 base = "https://dd.weather.gc.ca/"
+WINDOW_DAYS = 30
+BACKFILL_DAYS = 2
 
 
 def utc(s):
@@ -106,8 +108,8 @@ def parse(b, url):
     return msg, areas
 
 
-def children(url, pattern):
-    body = get(url).decode()
+def children(url, pattern, *, missing_delay=None):
+    body = get(url, missing_delay=missing_delay).decode()
     if "Index of" not in body:
         raise ValueError("Unexpected MSC directory")
     return sorted(
@@ -119,10 +121,16 @@ def children(url, pattern):
     )
 
 
+def cap_root(day):
+    return f"{base}{day}/WXO-DD/alerts/cap/{day}/"
+
+
 def filelist(day):
-    directory = f"{base}{day}/WXO-DD/alerts/cap/{day}/"
+    directory = cap_root(day)
+    stamp = datetime.now(timezone.utc)
+    rollover = day == stamp.strftime("%Y%m%d") and stamp.hour == 0 and stamp.minute < 10
     with ThreadPoolExecutor(4) as pool:
-        offices = children(directory, r"[A-Z]{4}/")
+        offices = children(directory, r"[A-Z]{4}/", missing_delay=90 if rollover else None)
         hours = sum(pool.map(lambda u: children(u, r"[0-2]\d/"), offices), [])
         return sum(pool.map(lambda u: children(u, r"[A-Za-z0-9_.-]+\.cap"), hours), [])
 
@@ -156,10 +164,47 @@ def index(data):
     }
 
 
+def scan_days(status, today):
+    """Queue each intervening UTC date once, even after a partial check."""
+    cursor = status.get("planned_through") or status.get("checked_at") or today.isoformat()
+    first = datetime.fromisoformat(cursor).date()
+    if first > today:
+        raise ValueError("CAP scan date is in the future")
+    recent = [today.strftime("%Y%m%d"), (today - timedelta(days=1)).strftime("%Y%m%d")]
+    cutoff = (today - timedelta(days=WINDOW_DAYS - 1)).strftime("%Y%m%d")
+    # The last planned date was still open. Recheck its final hours after an outage.
+    waiting = dict.fromkeys(status.get("retry", []))
+    for offset in range((today - first).days, 1, -1):
+        waiting.setdefault((today - timedelta(days=offset)).strftime("%Y%m%d"))
+    expired = set(status.get("unresolved_days", []))
+    # A missing closed directory is unknown, not a zero. Leave it visible
+    # and check it once each UTC day instead of blocking every hourly check.
+    missing = status.get("missing_directories", {})
+    held = {day for day in waiting if cutoff <= day < recent[0]
+            and missing.get(day) == today.isoformat()}
+    queue = []
+    for day in waiting:
+        datetime.strptime(day, "%Y%m%d")
+        if day < cutoff:
+            expired.add(day)
+        elif day > recent[0]:
+            raise ValueError("CAP retry date is in the future")
+        elif day not in recent and day not in held:
+            queue.append(day)
+    # Give the last recoverable day priority, then rotate persistent failures
+    # behind the remaining work so one unavailable day cannot block the rest.
+    if cutoff in queue:
+        queue.remove(cutoff)
+        queue.insert(0, cutoff)
+    due = [day for day in recent if day not in held] + queue[:BACKFILL_DAYS]
+    return due, queue[BACKFILL_DAYS:] + sorted(held), sorted(expired)
+
+
 def collect(seed=None):
     s = read(DATA / "status.json", dict(days={}, retry=[]))
     errors = []
     retry = set()
+    pending = list(s.get("retry", []))
     groups = defaultdict(list)
     files = {}
     if seed:
@@ -169,24 +214,26 @@ def collect(seed=None):
         urls = sorted(files)
     else:
         today = datetime.now(timezone.utc).date()
-        first = datetime.fromisoformat(s.get("checked_at") or now()).date() - timedelta(
-            days=1
-        )
-        first = max(first, today - timedelta(days=28))
-        days = set(s.get("retry", [])) | {
-            (today - timedelta(days=i)).strftime("%Y%m%d")
-            for i in range((today - first).days + 1)
-        }
+        days, pending, expired = scan_days(s, today)
+        missing = {d: stamp for d, stamp in s.get("missing_directories", {}).items()
+                   if d in pending and stamp == today.isoformat()}
+        if expired:
+            lost = sorted(set(expired) - set(s.get("unresolved_days", [])))
+            if lost:
+                errors.append("Outside the CAP recovery window: " + ", ".join(lost))
+            s["unresolved_days"] = expired
+        s["planned_through"] = today.isoformat()
         urls = []
-        for day in sorted(days, reverse=True):
-            if datetime.strptime(day, "%Y%m%d").date() < today - timedelta(days=29):
-                s.setdefault("unresolved_days", []).append(day)
-                continue
+        for day in days:
             try:
                 urls.extend(filelist(day))
             except Exception as e:
                 errors.append(day + " " + str(e)[:100])
                 retry.add(day)
+                if (day != today.strftime("%Y%m%d") and isinstance(e, urllib.error.HTTPError)
+                        and e.code == 404 and e.url == cap_root(day)):
+                    missing[day] = today.isoformat()
+        s["missing_directories"] = missing
     for url in urls:
         parts = url[len(base) :].split("/")
         groups[(parts[0], parts[5])].append(url)
@@ -227,7 +274,7 @@ def collect(seed=None):
         s["days"].setdefault(day, {})[office] = dict(
             file=rel, count=len(data["messages"]), events=index(data)
         )
-    s["retry"] = sorted(retry)
+    s["retry"] = pending + sorted(retry - set(pending))
     s["count"] = sum(o["count"] for d in s["days"].values() for o in d.values())
     if not s["count"]:
         raise ValueError("Empty CAP archive")

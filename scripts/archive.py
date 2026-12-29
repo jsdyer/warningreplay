@@ -38,7 +38,7 @@ def sha(b):
     return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
 
 
-def get(url, limit=55000000):
+def get(url, limit=55000000, *, missing_delay=None):
     headers = {"User-Agent": "CoolCode.ca public archive (+https://coolcode.ca/about/)"}
     if url.startswith("https://api.github.com/") and os.getenv("GH_READ_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_READ_TOKEN"]
@@ -51,20 +51,28 @@ def get(url, limit=55000000):
                 if len(b) > limit or not b:
                     raise ValueError("Unexpected document size")
                 return b
-        except (OSError, urllib.error.URLError):
+        except (OSError, urllib.error.URLError) as exc:
             if n == 2:
                 raise
+            if missing_delay and isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
+                if n:
+                    raise
+                print(f"::warning::New CAP directory returned 404. Retrying in {missing_delay}s.")
+                time.sleep(missing_delay)
+                continue
             time.sleep(2**n)
 
 
 def finish(status, errors):
     status["attempted"] = now()
     status["errors"] = errors
-    if not errors:
+    pending = set(status.get("retry", [])) - set(status.get("missing_directories", {}))
+    partial = bool(errors or pending)
+    if not partial:
         status["checked_at"] = status["attempted"]
     save(DATA / "status.json", status)
-    if errors:
-        print("::warning::Earlier records retained", errors)
+    if partial:
+        print("::warning::Earlier records retained", errors, "Dates queued:", status.get("retry", []))
         if os.getenv("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                 print("partial=yes", file=f)
