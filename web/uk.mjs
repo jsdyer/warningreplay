@@ -1,6 +1,14 @@
 import {$,el,link,select,get,svg,fmt,stamp} from "./shared.mjs";
-import {archive,marks,filter,byMonth,differences} from "./uk-model.mjs";
+import {archive,marks,filter,byMonth,differences,folderHint} from "./uk-model.mjs";
 const libraryRoot="https://digital.nmla.metoffice.gov.uk/";
+// The Met Office archive guide uses these three revisions as its example.
+// Library record URLs are opaque. Match exact identifiers, never replay order.
+const snowExample="cb7ef0b6-e44c-4abd-b868-e27d1fd5dd64";
+const examplePages=new Map([
+  ["NSWWS_"+snowExample+"_20250101_1112_Y_Sn","IO_a295c89d-e63d-4dfd-aa3d-28ff314befd0"],
+  ["NSWWS_"+snowExample+"_20250102_1106_Y_SnIc","IO_e8b0a607-24a4-4907-9543-5ab4f2d06ee4"],
+  ["NSWWS_"+snowExample+"_20250105_0351_Y_SnIc","IO_33d9c276-93f1-4df2-91cf-fb7af6548b34"]
+]);
 const startURL=new URL(location.href);
 let timer,started=false;
 const unique=list=>[...new Set(list)].sort();
@@ -65,7 +73,11 @@ function explorer(lib,land){
   menu("level",unique(all.map(r=>r.level)),"All levels");
   field("q").value=new URLSearchParams(startURL.hash.slice(1)).get("query")||"";
   for(const k of ["from","to"])field(k).value=startURL.searchParams.get(k)||"";
-  field("intro").textContent=fmt(all.length)+" archive entries from "+all[0].day+" to "+all.at(-1).day+". Try a region or jump to a warning with several versions.";
+  field("intro").textContent=fmt(all.length)+" archive entries from "+all[0].day+" to "+all.at(-1).day+". Search by place, weather or Met Office PDF filename.";
+  const example=families.get(snowExample);
+  if(example?.length>1){
+    field("intro").append(" Try ",link("the January 2025 snow and ice example","?view=uk&record="+example[0].id+"&track=family"),".");
+  }
   field("credit").textContent="Met Office Weather Warnings, British Crown "+roots[0]+"–"+Math.max(Number(roots.at(-1)),new Date().getUTCFullYear())+". Powered by Met Office data.";
   field("edition").textContent="Met Office Library metadata files for "+roots[0]+"–"+roots.at(-1)+" checked "+stamp(lib.checked)+". Checked weekly. The latest year may be incomplete.";
   const project=([lon,lat])=>[Math.round(21+(lon+10.7)*21),Math.round(12+(61-lat)*37.5)];
@@ -119,7 +131,14 @@ function explorer(lib,land){
       button.onclick=()=>{track.value=track.value?"":"family";switchTrack(true)};
       detail.append(button);
     }
-    field("links").replaceChildren(link("Find the original in the "+r.year+" folder",libraryRoot+r.folder+"/"),el("span"," · "),link("Annual index",libraryRoot+r.source+"/"));
+    const first=family[0],day=folderHint(family);
+    const page=examplePages.get(r.id);
+    field("links").replaceChildren(
+      page?link("View this version at the Met Office",libraryRoot+page+"/"):
+        link("Open the "+first.year+" archive folder",libraryRoot+first.folder+"/"),
+      " · ",link("Annual index",libraryRoot+r.source+"/"));
+    field("folder").textContent="The Met Office files updates with the original warning."+
+      (day?" Try the "+day+" folder, the earliest date in this replay for this identifier.":" Check the original issue date in the catalogue.");
     chart.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
     chart.querySelector('[data-month="'+r.day.slice(0,7)+'"]')?.setAttribute("aria-pressed","true");
     url(r);

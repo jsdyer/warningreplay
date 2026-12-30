@@ -46,7 +46,28 @@ def check(p, w):
     assert p.inner_text("#uk-now").startswith("Red")
     p.fill("#uk-q","no_such_place")
     assert "No matches" in p.inner_text("#uk-count")
+    assert p.is_visible("#britain a[href='https://library.metoffice.gov.uk/']")
+    p.click("#uk-intro a")
+    p.wait_for_selector("#uk-map .pin")
+    assert p.input_value("#uk-track") == "family"
+    assert "2025-01-01" in p.inner_text("#uk-stamp")
+    archive_url = "https://digital.nmla.metoffice.gov.uk/"
+    source = p.locator("#uk-links a").first
+    assert source.get_attribute("href") == archive_url + "IO_a295c89d-e63d-4dfd-aa3d-28ff314befd0/"
+    p.click("#uk-next")
+    assert "added · Ice" in p.inner_text("#uk-details")
+    assert source.get_attribute("href") == archive_url + "IO_e8b0a607-24a4-4907-9543-5ab4f2d06ee4/"
+    p.click("#uk-next")
+    assert "2025-01-05" in p.inner_text("#uk-stamp")
+    assert source.get_attribute("href") == archive_url + "IO_33d9c276-93f1-4df2-91cf-fb7af6548b34/"
+    filename = p.inner_text("#uk-id") + ".pdf"
+    p.fill("#uk-q", filename)
+    assert p.input_value("#uk-track") == ""
+    assert "version 3 of 3" in p.inner_text("#uk-details")
+    assert "20250101" in p.inner_text("#uk-folder")
+    assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")
     p.click("#uk-reset")
+    assert source.get_attribute("href").startswith(archive_url + "SO_")
     assert p.evaluate("innerWidth>=document.documentElement.scrollWidth")
     p.click("#polar-open")
     p.wait_for_function("!document.getElementById('polar-status').textContent.startsWith('Reading')")

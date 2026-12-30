@@ -86,6 +86,7 @@
 <div class="row"><label>Search the archive<input type="search" id="uk-q" placeholder="Try Scotland wind"></label><label>Country or region<select id="uk-place"></select></label><label>Weather<select id="uk-type"></select></label><label>Level<select id="uk-level"></select></label></div>
 <div class="row space"><label>From<input type="date" id="uk-from"></label><label>Through<input type="date" id="uk-to"></label><button id="uk-reset">Clear filters</button><button id="uk-change">Find a revision</button><button id="uk-random">Surprise me</button></div>
 <p role="status" id="uk-count"></p>
+<p class="fine">Missing a warning? Search for <strong>NSWWS</strong> in the <a href="https://library.metoffice.gov.uk/">Met Office catalogue</a> and filter by date or region. The <a href="https://www.metoffice.gov.uk/research/library-and-archive/publications/national-severe-weather-warning-service">official archive</a> starts in March 2011. New files usually appear early the following month.</p>
 <div id="uk-calendar"><div class="fine">Monthly records · Select a bar to jump to that month. Gaps mean no matches in the saved index.</div><div id="uk-bars"></div><div class="row" id="uk-axis"></div></div>
 </div>
 <section id="uk-stage" class="dark space">
@@ -94,7 +95,8 @@
 <div id="uk-now"></div><div class="grid"><div><svg id="uk-map" viewBox="0 0 405 455" role="img" aria-label="Approximate UK region markers"></svg><p class="fine">Each dot marks a region named in the archive, not the warning boundary. Choose a dot to filter. Use the region menu for keyboard access.</p></div>
 <div><div class="tag" id="uk-stamp"></div><h2 id="uk-title"></h2>
 <p id="uk-places"></p><div id="uk-details"></div><div id="uk-links"></div>
-<details><summary>Archive identifier</summary><p id="uk-id"></p></details>
+<p class="fine" id="uk-folder"></p>
+<details><summary>Match this identifier to the PDF</summary><p id="uk-id"></p><p class="fine">Look for the full identifier above. Other versions share the long code before the date when one is present. Earlier records can lack this code.</p></details>
 <a id="uk-link">Link to this entry</a></div>
 </div></section>
 </div>
@@ -103,7 +105,7 @@
 <p class="fine">Hourly checks tally changes in the previous 24 hours of the feed. A revision, cancellation and expiry each count separately. These figures describe publishing activity. They cannot establish the number of storms or warnings in force. Regional counts overlap.</p></section>
 <details class="panel"><summary>Sources and coverage</summary>
 <p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p>
-<p id="uk-edition"></p><p>Replay dates follow the stamp in each library identifier. A stamp can differ from the original issue date or the dates of the weather. The same warning can have several entries. A warning’s history shows all linked versions, including ones outside your filters. We link revisions only where the library supplies a shared identifier. Select a folder to find the original day and document. Regional coverage and archive completeness vary. <a href="https://www.metoffice.gov.uk/research/library-and-archive/publications/national-severe-weather-warning-service">Browse earlier records from 2011 and newer folders</a>.</p>
+<p id="uk-edition"></p><p>Replay dates follow the stamp in each library identifier. A stamp can differ from the original issue date or the dates of the weather. A warning’s history includes all versions linked by a shared identifier, even outside your filters. The earliest indexed version can be an update if an earlier record is missing. Regional coverage and archive completeness vary. <a href="https://www.metoffice.gov.uk/research/library-and-archive/publications/national-severe-weather-warning-service">Met Office archive and filename guide</a>.</p>
 <p>Selected region markers use approximate locations on a <a href="https://www.naturalearthdata.com/">Natural Earth</a> outline. The separate <a href="https://datahub.metoffice.gov.uk/docs/g/category/warnings/overview">Met Office Weather Warnings API</a> supplies publication counts only.</p></details>
 </section>
 <div id="canada">

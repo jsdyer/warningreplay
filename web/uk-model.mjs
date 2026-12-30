@@ -27,10 +27,17 @@ export function archive(library){
   return [...items.values()].sort((a,b)=>(a.day+a.time+a.id).localeCompare(b.day+b.time+b.id));
 }
 export function filter(records,{q,place,type,level,from,to}){
-  const words=q.toLowerCase().trim().split(/\s+/);
+  const words=q.toLowerCase().trim().split(/\s+/).map(word=>
+    word.startsWith("nswws_")?word.replace(/\.pdf$/,""):word);
   return records.filter(r=>(!place||r.regions.includes(place))&&(!type||r.hazards.includes(type))&&
     (!level||r.level===level)&&(!from||r.day>=from)&&(!to||r.day<=to)&&
     words.every(w=>[r.day,r.id,r.level,...r.hazards,...r.regions].join(" ").toLowerCase().includes(w)));
+}
+// Updates can cross month and year boundaries. Use the full, sorted family,
+// even if filters exclude the first indexed entry. The index can have gaps.
+export function folderHint([first]){
+  if(first.day.slice(0,4)!==first.year)return "";
+  return first.day.replaceAll("-","");
 }
 export function byMonth(records){
   const counts=new Map();
